@@ -6,6 +6,7 @@ import ckan.plugins.toolkit as toolkit
 from dplib.models import Package
 from frictionless import Package as fl_package
 from frictionless import FrictionlessException
+from frictionless.resources import FileResource
 from pydantic import ValidationError as PydanticValidationError
 from werkzeug.datastructures import FileStorage
 
@@ -154,7 +155,7 @@ def _create_and_upload_local_resource(context, resource, dp_resource):
     # Flag to skip redundant updates during uploads
     context_['dp_upload_local'] = True
     try:
-        with dp_resource.open() as f:
+        with FileResource(path=dp_resource.normpath) as f:
             _create_and_upload_resource(context_, resource, f.byte_stream)
     except FrictionlessException:
         msg = {'datapackage': [(
